@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Weight Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap');
+
+  :root {
+    --bg: #0d0c0b;
+    --surface: #181614;
+    --surface2: #211e1b;
+    --border: #2e2a26;
+    --orange: #FE6C26;
+    --orange-dim: rgba(254,108,38,0.12);
+    --text: #f0ece8;
+    --muted: #7a736a;
+    --green: #4caf7d;
+    --green-dim: rgba(76,175,125,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100dvh;
+    padding: 0 0 100px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .header {
+    padding: 52px 20px 20px;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 4px;
+  }
+
+  .header-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  /* Tab Nav */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 20px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 88px;
+    z-index: 9;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px 0 12px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .tab.active {
+    color: var(--orange);
+    border-bottom-color: var(--orange);
+  }
+
+  /* Page */
+  .page { display: none; padding: 20px; }
+  .page.active { display: block; }
+
+  /* Today card */
+  .today-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 20px;
+  }
+
+  .today-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .today-date {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .weight-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .weight-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 44px 14px 16px;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .weight-input:focus { border-color: var(--orange); }
+  .weight-input::placeholder { color: var(--border); }
+
+  .unit-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 15px;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .log-btn {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0 20px;
+    height: 56px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+
+  .log-btn:active { opacity: 0.8; }
+
+  /* This week */
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .week-avg-card {
+    background: var(--orange-dim);
+    border: 1px solid rgba(254,108,38,0.25);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .week-avg-label { font-size: 14px; color: var(--orange); font-weight: 500; }
+
+  .week-avg-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--orange);
+  }
+
+  /* Day list */
+  .day-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .day-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .day-row.today-row { border-color: rgba(254,108,38,0.3); }
+
+  .day-name { font-size: 14px; font-weight: 500; }
+  .day-name-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .day-weight {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .day-weight.empty { color: var(--border); font-size: 16px; }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px 6px;
+    font-size: 16px;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
+    margin-left: 10px;
+  }
+
+  .delete-btn:active { color: #e05050; background: rgba(224,80,80,0.1); }
+
+  /* Weekly history */
+  .history-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .week-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .week-card-header {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .week-card-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .week-card-avg {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--orange);
+  }
+
+  .week-card-delta {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+  }
+
+  .delta-down { background: var(--green-dim); color: var(--green); }
+  .delta-up { background: rgba(224,80,80,0.1); color: #e05050; }
+  .delta-flat { background: var(--surface2); color: var(--muted); }
+
+  .week-card-body { padding: 12px 16px; display: none; }
+  .week-card-body.open { display: block; }
+
+  .week-day-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .week-day-row:last-child { border-bottom: none; }
+  .week-day-row .wd-name { color: var(--muted); }
+  .week-day-row .wd-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Unit toggle */
+  .unit-toggle {
+    display: flex;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    width: fit-content;
+    margin-bottom: 20px;
+  }
+
+  .unit-opt {
+    padding: 8px 18px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .unit-opt.active {
+    background: var(--orange);
+    color: #fff;
+  }
+
+  /* Settings page */
+  .settings-section { margin-bottom: 28px; }
+  .settings-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .danger-btn {
+    width: 100%;
+    background: rgba(224,80,80,0.08);
+    border: 1px solid rgba(224,80,80,0.2);
+    color: #e05050;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .danger-btn:active { background: rgba(224,80,80,0.15); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Daily Tracking</div>
+  <div class="header-title">Weight Log</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('today')">Today</button>
+  <button class="tab" onclick="showTab('history')">History</button>
+  <button class="tab" onclick="showTab('settings')">Settings</button>
+</div>
+
+<!-- TODAY TAB -->
+<div id="tab-today" class="page active">
+  <div class="today-card">
+    <div class="today-label">Log your weight</div>
+    <div class="today-date" id="today-date"></div>
+    <div class="weight-input-row">
+      <div class="input-wrap">
+        <input type="number" step="0.1" min="30" max="300" class="weight-input" id="weight-input" placeholder="0.0">
+        <span class="unit-badge" id="unit-display">kg</span>
+      </div>
+      <button class="log-btn" onclick="logWeight()">LOG</button>
+    </div>
+  </div>
+
+  <div class="section-title">This week</div>
+  <div id="week-avg-wrap" class="week-avg-card" style="display:none">
+    <span class="week-avg-label">Week Average</span>
+    <span class="week-avg-value" id="week-avg-val"></span>
+  </div>
+  <div class="day-list" id="week-days"></div>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="tab-history" class="page">
+  <div class="history-list" id="history-list"></div>
+</div>
+
+<!-- SETTINGS TAB -->
+<div id="tab-settings" class="page">
+  <div class="settings-section">
+    <div class="settings-label">Unit</div>
+    <div class="unit-toggle">
+      <button class="unit-opt active" id="unit-kg" onclick="setUnit('kg')">kg</button>
+      <button class="unit-opt" id="unit-lbs" onclick="setUnit('lbs')">lbs</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-label">Data</div>
+    <button class="danger-btn" onclick="clearAllData()">Clear all data</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---- State ----
+  let unit = localStorage.getItem('wt_unit') || 'kg';
+  let entries = JSON.parse(localStorage.getItem('wt_entries') || '{}'); // { "2025-07-01": 85.2 }
+  let openWeeks = {};
+
+  // ---- Helpers ----
+  function toDateKey(d) {
+    return d.toISOString().slice(0, 10);
+  }
+
+  function getMonday(d) {
+    const dt = new Date(d);
+    const day = dt.getDay();
+    const diff = (day === 0 ? -6 : 1 - day);
+    dt.setDate(dt.getDate() + diff);
+    dt.setHours(0,0,0,0);
+    return dt;
+  }
+
+  function formatDate(d) {
+    return d.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  function formatShortDate(d) {
+    return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+  }
+
+  function dayName(d) {
+    return d.toLocaleDateString('en-AU', { weekday: 'short' });
+  }
+
+  function save() {
+    localStorage.setItem('wt_entries', JSON.stringify(entries));
+    localStorage.setItem('wt_unit', unit);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function unitLabel() { return unit; }
+
+  function fmt(val) {
+    return val != null ? val.toFixed(1) + ' ' + unitLabel() : '';
+  }
+
+  // ---- Tabs ----
+  function showTab(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+    if (name === 'today') renderToday();
+    if (name === 'history') renderHistory();
+    if (name === 'settings') renderSettings();
+  }
+
+  // ---- Log Weight ----
+  function logWeight() {
+    const input = document.getElementById('weight-input');
+    const val = parseFloat(input.value);
+    if (isNaN(val) || val < 20 || val > 500) {
+      showToast('Enter a valid weight');
+      return;
+    }
+    const key = toDateKey(new Date());
+    const existed = entries[key] != null;
+    entries[key] = val;
+    save();
+    input.value = '';
+    renderToday();
+    showToast(existed ? 'Updated for today' : 'Logged!');
+  }
+
+  // ---- Today ----
+  function renderToday() {
+    const now = new Date();
+    document.getElementById('today-date').textContent = formatDate(now);
+    document.getElementById('unit-display').textContent = unit;
+
+    const monday = getMonday(now);
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      days.push(d);
+    }
+
+    const todayKey = toDateKey(now);
+    const weekVals = days.map(d => entries[toDateKey(d)]).filter(v => v != null);
+
+    // Week avg
+    const avgWrap = document.getElementById('week-avg-wrap');
+    if (weekVals.length > 0) {
+      const avg = weekVals.reduce((a,b) => a+b, 0) / weekVals.length;
+      document.getElementById('week-avg-val').textContent = fmt(avg);
+      avgWrap.style.display = 'flex';
+    } else {
+      avgWrap.style.display = 'none';
+    }
+
+    // Day list
+    const list = document.getElementById('week-days');
+    list.innerHTML = '';
+    days.forEach(d => {
+      const key = toDateKey(d);
+      const val = entries[key];
+      const isToday = key === todayKey;
+      const isFuture = d > now && key !== todayKey;
+
+      const row = document.createElement('div');
+      row.className = 'day-row' + (isToday ? ' today-row' : '');
+
+      const left = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'day-name';
+      name.textContent = isToday ? 'Today' : dayName(d);
+      const sub = document.createElement('div');
+      sub.className = 'day-name-sub';
+      sub.textContent = formatShortDate(d);
+      left.appendChild(name);
+      left.appendChild(sub);
+
+      const right = document.createElement('div');
+      right.style.display = 'flex';
+      right.style.alignItems = 'center';
+
+      const wt = document.createElement('div');
+      wt.className = val != null ? 'day-weight' : 'day-weight empty';
+      wt.textContent = val != null ? fmt(val) : (isFuture ? '' : '--');
+      right.appendChild(wt);
+
+      if (val != null) {
+        const del = document.createElement('button');
+        del.className = 'delete-btn';
+        del.textContent = '×';
+        del.onclick = () => {
+          delete entries[key];
+          save();
+          renderToday();
+        };
+        right.appendChild(del);
+      }
+
+      row.appendChild(left);
+      row.appendChild(right);
+      list.appendChild(row);
+    });
+  }
+
+  // ---- History ----
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    list.innerHTML = '';
+
+    // Group by week (Monday)
+    const weekMap = {};
+    Object.entries(entries).forEach(([key, val]) => {
+      const d = new Date(key + 'T12:00:00');
+      const mon = getMonday(d);
+      const wk = toDateKey(mon);
+      if (!weekMap[wk]) weekMap[wk] = { monday: mon, days: {} };
+      weekMap[wk].days[key] = val;
+    });
+
+    const weeks = Object.entries(weekMap).sort((a,b) => b[0].localeCompare(a[0]));
+
+    if (weeks.length === 0) {
+      list.innerHTML = '<div class="empty-state">No entries yet.<br>Log your first weight on the Today tab.</div>';
+      return;
+    }
+
+    // For delta calc
+    const weekAvgs = weeks.map(([,w]) => {
+      const vals = Object.values(w.days);
+      return vals.reduce((a,b) => a+b, 0) / vals.length;
+    });
+
+    weeks.forEach(([wkKey, w], idx) => {
+      const vals = Object.values(w.days);
+      const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
+      const prevAvg = idx < weekAvgs.length - 1 ? weekAvgs[idx + 1] : null;
+
+      const mon = w.monday;
+      const sun = new Date(mon);
+      sun.setDate(mon.getDate() + 6);
+
+      const card = document.createElement('div');
+      card.className = 'week-card';
+
+      // Header
+      const header = document.createElement('div');
+      header.className = 'week-card-header';
+      header.onclick = () => toggleWeek(wkKey);
+
+      const label = document.createElement('div');
+      label.className = 'week-card-label';
+      label.textContent = formatShortDate(mon) + ' – ' + formatShortDate(sun);
+
+      const right = document.createElement('div');
+      right.style.display = 'flex';
+      right.style.alignItems = 'center';
+      right.style.gap = '6px';
+
+      const avgEl = document.createElement('div');
+      avgEl.className = 'week-card-avg';
+      avgEl.textContent = fmt(avg);
+
+      right.appendChild(avgEl);
+
+      if (prevAvg != null) {
+        const diff = avg - prevAvg;
+        const badge = document.createElement('span');
+        badge.className = 'week-card-delta ' + (diff < -0.05 ? 'delta-down' : diff > 0.05 ? 'delta-up' : 'delta-flat');
+        badge.textContent = (diff > 0 ? '+' : '') + diff.toFixed(1);
+        right.appendChild(badge);
+      }
+
+      header.appendChild(label);
+      header.appendChild(right);
+
+      // Body
+      const body = document.createElement('div');
+      body.className = 'week-card-body' + (openWeeks[wkKey] ? ' open' : '');
+      body.id = 'wk-' + wkKey;
+
+      const daysOfWeek = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon);
+        d.setDate(mon.getDate() + i);
+        daysOfWeek.push(d);
+      }
+
+      daysOfWeek.forEach(d => {
+        const key = toDateKey(d);
+        const val = w.days[key];
+        const dr = document.createElement('div');
+        dr.className = 'week-day-row';
+
+        const dn = document.createElement('span');
+        dn.className = 'wd-name';
+        dn.textContent = d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
+
+        const dv = document.createElement('span');
+        dv.className = 'wd-val';
+        dv.textContent = val != null ? fmt(val) : '--';
+        if (val == null) dv.style.color = 'var(--border)';
+
+        dr.appendChild(dn);
+        dr.appendChild(dv);
+        body.appendChild(dr);
+      });
+
+      card.appendChild(header);
+      card.appendChild(body);
+      list.appendChild(card);
+    });
+  }
+
+  function toggleWeek(wkKey) {
+    openWeeks[wkKey] = !openWeeks[wkKey];
+    const body = document.getElementById('wk-' + wkKey);
+    if (body) body.classList.toggle('open', openWeeks[wkKey]);
+  }
+
+  // ---- Settings ----
+  function renderSettings() {
+    document.getElementById('unit-kg').classList.toggle('active', unit === 'kg');
+    document.getElementById('unit-lbs').classList.toggle('active', unit === 'lbs');
+  }
+
+  function setUnit(u) {
+    unit = u;
+    save();
+    renderSettings();
+    renderToday();
+    document.getElementById('unit-display').textContent = unit;
+  }
+
+  function clearAllData() {
+    if (!confirm('Clear all weight data? This cannot be undone.')) return;
+    entries = {};
+    save();
+    renderToday();
+    renderHistory();
+    showToast('All data cleared');
+  }
+
+  // ---- Init ----
+  renderToday();
+</script>
+</body>
+</html>
